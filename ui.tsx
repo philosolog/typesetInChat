@@ -95,10 +95,10 @@ function EditorModal({ modalProps, message, initialSource, initialMode }: {
         setSaving(true);
         try {
             await editTypeset(message, { v: 1, mode, source });
-            showToast("Typeset image updated", "success");
+            showToast({ text: "Typeset image updated", variant: "success" });
             modalProps.onClose();
         } catch (e: any) {
-            showToast(`Failed to update: ${String(e?.message ?? e).slice(0, 200)}`, "failure");
+            showToast({ text: `Failed to update: ${String(e?.message ?? e).slice(0, 200)}`, variant: "critical" });
             setSaving(false);
         }
     }
@@ -132,12 +132,12 @@ export async function openEditor(message: Message, fallbackMode: Mode) {
     try {
         entry = await recoverSource(message);
     } catch (e: any) {
-        showToast(`Could not recover source: ${String(e?.message ?? e).slice(0, 200)}`, "failure");
+        showToast({ text: `Could not recover source: ${String(e?.message ?? e).slice(0, 200)}`, variant: "critical" });
         return;
     }
 
     if (!entry) {
-        showToast("No source found for this image. Set a Nougat endpoint in the plugin settings to rebuild it.", "failure");
+        showToast({ text: "No source found for this image. Set a Nougat endpoint in the plugin settings to rebuild it.", variant: "critical" });
         return;
     }
 

@@ -98,7 +98,7 @@ const onPreSend: MessageSendListener = (channelId, msg, _options, props) => {
 
     const source = msg.content;
     sendTypeset(channelId, { v: 1, mode: currentMode(), source }).catch(e => {
-        showToast(`Typeset failed: ${String(e?.message ?? e).slice(0, 200)}`, "failure");
+        showToast({ text: `Typeset failed: ${String(e?.message ?? e).slice(0, 200)}`, variant: "critical" });
     });
 
     // Cancelling keeps the text in the box; clear it since the image was sent instead.
@@ -155,7 +155,7 @@ export default definePlugin({
         addMessagePreSendListener(onPreSend);
 
         const found = await Native.findTypst(settings.store.typstPath);
-        if (!found) showToast("TypesetInChat: Typst binary not found. Install it or set the path in plugin settings.", "failure");
+        if (!found) showToast({ text: "TypesetInChat: Typst binary not found. Install it or set the path in plugin settings.", variant: "critical" });
     },
 
     stop() {
