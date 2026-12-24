@@ -6,6 +6,7 @@
 
 import ErrorBoundary from "@components/ErrorBoundary";
 import { editTypeset, Mode, recoverSource, render } from "@plugins/typesetInChat/core";
+import { copyWithToast } from "@utils/discord";
 import { openModal } from "@utils/modal";
 import { Message, RenderModalProps } from "@vencord/discord-types";
 import { Modal, React, showToast, useEffect, useState } from "@webpack/common";
@@ -125,6 +126,29 @@ function EditorModal({ modalProps, message, initialSource, initialMode }: {
             </div>
         </Modal>
     );
+}
+
+/** Gives back the text of a message that could not be sent. */
+export function openUnsent(source: string, error: string) {
+    openModal(props => (
+        <Modal
+            {...props}
+            size="lg"
+            title="Typeset message not sent"
+            actions={[
+                { text: "Copy text", variant: "primary", onClick: () => copyWithToast(source) },
+                { text: "Close", variant: "secondary", onClick: props.onClose }
+            ]}
+        >
+            <div className="vc-typeset-editor">
+                <textarea aria-label="Unsent message text" value={source} readOnly />
+                <pre className="vc-typeset-error">{error}</pre>
+            </div>
+        </Modal>
+    ), {
+        // This is the only copy of the text, so Escape or a click outside must not close it.
+        onCloseRequest() { }
+    });
 }
 
 export async function openEditor(message: Message, fallbackMode: Mode) {

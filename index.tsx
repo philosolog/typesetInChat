@@ -11,7 +11,7 @@ import { NavContextMenuPatchCallback } from "@api/ContextMenu";
 import { addMessagePreSendListener, MessageSendListener, removeMessagePreSendListener } from "@api/MessageEvents";
 import { isTypesetMessage, loadCache, Mode, sendTypeset } from "@plugins/typesetInChat/core";
 import { settings } from "@plugins/typesetInChat/settings";
-import { ModeSwitch, openEditor, PreviewImage, usePreview } from "@plugins/typesetInChat/ui";
+import { ModeSwitch, openEditor, openUnsent, PreviewImage, usePreview } from "@plugins/typesetInChat/ui";
 import { Devs } from "@utils/constants";
 import definePlugin, { IconComponent, PluginNative } from "@utils/types";
 import { Message } from "@vencord/discord-types";
@@ -98,7 +98,8 @@ const onPreSend: MessageSendListener = (channelId, msg, _options, props) => {
 
     const source = msg.content;
     sendTypeset(channelId, { v: 1, mode: currentMode(), source }).catch(e => {
-        showToast({ text: `Typeset failed: ${String(e?.message ?? e).slice(0, 200)}`, variant: "critical" });
+        // The box was already cleared, and may hold something else by now.
+        openUnsent(props.content || source, String(e?.message ?? e));
     });
 
     // Cancelling keeps the text in the box; clear it since the image was sent instead.
