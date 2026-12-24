@@ -11,9 +11,8 @@ import { NavContextMenuPatchCallback } from "@api/ContextMenu";
 import { addMessagePreSendListener, MessageSendListener, removeMessagePreSendListener } from "@api/MessageEvents";
 import { isTypesetMessage, loadCache, Mode, sendTypeset } from "@plugins/typesetInChat/core";
 import { settings } from "@plugins/typesetInChat/settings";
-import { ModeSwitch, openEditor, PreviewImage, usePreview } from "@plugins/typesetInChat/ui";
+import { ModeSwitch, openEditor, openUnsent, PreviewImage, usePreview } from "@plugins/typesetInChat/ui";
 import { Devs } from "@utils/constants";
-import { copyWithToast, getCurrentChannel, insertTextIntoChatInputBox } from "@utils/discord";
 import definePlugin, { IconComponent, PluginNative } from "@utils/types";
 import { Message } from "@vencord/discord-types";
 import { AuthenticationStore, ChannelStore, ComponentDispatch, DraftStore, DraftType, Menu, React, ReactDOM, showToast, useEffect, useLayoutEffect, useState, useStateFromStores } from "@webpack/common";
@@ -99,11 +98,8 @@ const onPreSend: MessageSendListener = (channelId, msg, _options, props) => {
 
     const source = msg.content;
     sendTypeset(channelId, { v: 1, mode: currentMode(), source }).catch(e => {
-        showToast({ text: `Typeset failed: ${String(e?.message ?? e).slice(0, 200)}`, variant: "critical" });
-        // The box was already cleared, so give the text back without mixing it into a newer draft.
-        const boxIsFree = getCurrentChannel()?.id === channelId && !DraftStore.getDraft(channelId, DraftType.ChannelMessage);
-        if (boxIsFree) insertTextIntoChatInputBox(source);
-        else copyWithToast(source, "Your message was copied to the clipboard");
+        // The box was already cleared, and may hold something else by now.
+        openUnsent(props.content || source, String(e?.message ?? e));
     });
 
     // Cancelling keeps the text in the box; clear it since the image was sent instead.
