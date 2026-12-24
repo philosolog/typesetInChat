@@ -141,11 +141,14 @@ export function openUnsent(source: string, error: string) {
             ]}
         >
             <div className="vc-typeset-editor">
-                <textarea value={source} readOnly />
+                <textarea aria-label="Unsent message text" value={source} readOnly />
                 <pre className="vc-typeset-error">{error}</pre>
             </div>
         </Modal>
-    ));
+    ), {
+        // This is the only copy of the text, so Escape or a click outside must not close it.
+        onCloseRequest() { }
+    });
 }
 
 export async function openEditor(message: Message, fallbackMode: Mode) {
