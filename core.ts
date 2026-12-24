@@ -117,7 +117,8 @@ export async function sendTypeset(channelId: string, entry: EmbeddedSource) {
         }
     });
 
-    await cacheSource(channelId, res.body.id, entry);
+    // Already sent: a full or broken cache must not look like a failed send.
+    await cacheSource(channelId, res.body.id, entry).catch(() => { });
 }
 
 /** Replaces the typeset image of an existing message with a new render. */
